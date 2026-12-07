@@ -11,6 +11,8 @@ Needs: git, Python 3.10+, and Claude Code or GitHub Copilot (CLI or VS Code). No
 
 ## 1. Setup (3 min, or before the session)
 
+**On Windows, type `python` wherever this lab says `python3`**, in the prompts too. `python3` there is often missing or opens the Microsoft Store.
+
 ```sh
 git clone https://github.com/marcelom97/worktrees-lab.git && cd worktrees-lab
 python3 -m unittest                          # OK (5 tests)
@@ -48,7 +50,7 @@ When Claude Code asks on exit whether to keep or remove its worktree, keep it un
 
 - **VS Code + Copilot:** open the Agents window (**Open in Agents** in the title bar, or `code --agents`). Choose **New Session**, pick this folder, then click **Branch** and switch it to **New Worktree** (Branch works in this folder, with no isolation). Keep base branch `main` and paste the prompt. Repeat for the second task.
 - **Claude Code desktop app:** tick **Worktree** under the prompt box, then start one session per task with **+ New**. Option-click a session to see two side by side.
-- **GitHub Copilot app:** in a session on this repo, click **Worktree** under the prompt box and turn on **New worktree** (base branch `main`), then paste the prompt. Start a second session for the second task. The app picks the folder and branch name; `git worktree list` shows them.
+- **GitHub Copilot app:** in a session on this repo, click **Worktree** under the prompt box and turn on **New worktree** (base branch `main`), then paste the prompt. Start a second session for the second task. The app gives each worktree a random folder and branch name; step 4 shows how to find them.
 
 ## 3. While they work: a third agent reviews PR #1
 
@@ -72,9 +74,11 @@ Keep what it finds to yourself for now; don't post it on the PR.
 
 ## 4. Check and merge (7 min)
 
-Check each branch where it was built, before it touches `main`:
+Check each branch where it was built, before it touches `main`. Find the folders and branches first; with random names (GitHub Copilot app), the last commit tells you which task a branch holds:
 
 ```sh
+git worktree list                     # folder and branch of each worktree
+git log -1 --oneline <branch>         # the agent's commit: discount or CSV?
 cd <worktree folder>
 python3 -m unittest
 git diff main --stat
@@ -82,14 +86,14 @@ python3 -m estimate examples/kitchen.json --discount 10     # discount task: 1,7
 python3 -m estimate examples/kitchen.json --format csv      # CSV task
 ```
 
-Then merge from `worktrees-lab/`, one branch at a time, and run the tests on `main` after each merge: two green branches aren't always green together. The tools named the branches; `git worktree list` shows them.
+Then merge from `worktrees-lab/`, one branch at a time, and run the tests on `main` after each merge: two green branches aren't always green together. The tools named the branches: `claude -w discount` makes `worktree-discount`, `copilot -w` uses the name you gave, and the apps make one up. `git worktree list` shows each worktree's branch in square brackets.
 
 ```sh
 cd <path to worktrees-lab>
-git worktree list                   # the branch of each worktree
-git merge worktree-discount         # Claude Code's branch for claude -w discount
+git worktree list                   # the branch of each worktree, in [brackets]
+git merge <discount branch>         # e.g. worktree-discount after claude -w discount
 python3 -m unittest                 # main after the first merge
-git merge <branch of the CSV worktree>
+git merge <CSV branch>
 ```
 
 The second merge stops with **conflicts**: in `estimate/cli.py`, often in `estimate/render.py` and `tests/test_cli.py` too. Both sessions added a command-line option in the same spot. That's on purpose. Start a plain `claude` or `copilot` in `worktrees-lab/`, not in one of the worktree sessions, and ask it to resolve the conflicts so both options work. Then run `python3 -m unittest` again and commit.
@@ -100,7 +104,7 @@ The second merge stops with **conflicts**: in `estimate/cli.py`, often in `estim
 git worktree remove .claude/worktrees/discount     # each folder git worktree list shows
 git worktree remove <CSV worktree folder>
 git worktree remove ../worktrees-lab-per-line-vat
-git branch -d worktree-discount <CSV branch>
+git branch -d <discount branch> <CSV branch>
 git branch -D per-line-vat                         # -D: it was never merged
 git worktree list                                  # only worktrees-lab is left
 ```
