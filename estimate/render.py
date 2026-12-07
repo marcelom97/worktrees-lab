@@ -1,4 +1,4 @@
-from .pricing import LineItem, subtotal_cents, total_cents, vat_cents
+from .pricing import LineItem, subtotal_cents, total_cents, total_vat_cents
 
 
 def euros(cents: int) -> str:
@@ -14,7 +14,7 @@ def to_text(items: list[LineItem]) -> str:
     rows += [
         "",
         f"{'Subtotal':<47}{euros(net):>13}",
-        f"{'VAT':<47}{euros(vat_cents(net)):>13}",
+        f"{'VAT':<47}{euros(total_vat_cents(items)):>13}",
         f"{'Total':<47}{euros(total_cents(items)):>13}",
     ]
     return "\n".join(rows)
