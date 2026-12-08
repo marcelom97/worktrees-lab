@@ -8,6 +8,7 @@ class LineItem:
     description: str
     quantity: int
     unit_price_cents: int
+    vat_rate: int = VAT_RATE
 
     @property
     def net_cents(self) -> int:
@@ -22,6 +23,9 @@ def vat_cents(net_cents: int, rate: int = VAT_RATE) -> int:
     return (net_cents * rate + 50) // 100
 
 
-def total_cents(items: list[LineItem], rate: int = VAT_RATE) -> int:
-    net = subtotal_cents(items)
-    return net + vat_cents(net, rate)
+def total_vat_cents(items: list[LineItem]) -> int:
+    return sum(vat_cents(item.net_cents, item.vat_rate) for item in items)
+
+
+def total_cents(items: list[LineItem]) -> int:
+    return subtotal_cents(items) + total_vat_cents(items)
