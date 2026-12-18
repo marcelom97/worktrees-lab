@@ -1,0 +1,27 @@
+{
+  "title": "Kitchen wall tiles",
+  "customer": "Demo customer A",
+  "discount": 0,
+  "items": [
+    {
+      "description": "Remove old tiles (m2)",
+      "quantity": 12,
+      "unit_price_cents": 1800
+    },
+    {
+      "description": "Wall tiles (m2)",
+      "quantity": 12,
+      "unit_price_cents": 4250
+    },
+    {
+      "description": "Tiler labour (hours)",
+      "quantity": 10,
+      "unit_price_cents": 5500
+    },
+    {
+      "description": "Sink and tap",
+      "quantity": 1,
+      "unit_price_cents": 38900
+    }
+  ]
+}

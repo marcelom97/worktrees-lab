@@ -1,0 +1,27 @@
+{
+  "title": "Bathroom refit",
+  "customer": "Demo customer B",
+  "discount": 10,
+  "items": [
+    {
+      "description": "Remove old bath",
+      "quantity": 1,
+      "unit_price_cents": 25000
+    },
+    {
+      "description": "Walk-in shower tray",
+      "quantity": 1,
+      "unit_price_cents": 64900
+    },
+    {
+      "description": "Floor tiles (m2)",
+      "quantity": 6,
+      "unit_price_cents": 3900
+    },
+    {
+      "description": "Plumber labour (hours)",
+      "quantity": 8,
+      "unit_price_cents": 6200
+    }
+  ]
+}

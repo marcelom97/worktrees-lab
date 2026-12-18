@@ -22,6 +22,13 @@ def vat_cents(net_cents: int, rate: int = VAT_RATE) -> int:
     return (net_cents * rate + 50) // 100
 
 
-def total_cents(items: list[LineItem], rate: int = VAT_RATE) -> int:
+def discount_cents(net_cents: int, percent: int = 0) -> int:
+    if not 0 <= percent <= 100:
+        raise ValueError(f"discount must be between 0 and 100, got {percent}")
+    return (net_cents * percent + 50) // 100
+
+
+def total_cents(items: list[LineItem], rate: int = VAT_RATE, discount: int = 0) -> int:
     net = subtotal_cents(items)
+    net -= discount_cents(net, discount)
     return net + vat_cents(net, rate)

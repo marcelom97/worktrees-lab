@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Renovation estimate</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/estimates">Renovation estimates</a>
+      <nav>
+        <a href="/estimates">Saved estimates</a>
+        <a href="/" aria-current="page">Quick calculator</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Quick calculator</h1>
+    <p class="subtitle">Add line items and a discount. The totals with VAT update as you type.</p>
+
+    <div class="calc">
+      <form id="form" class="card">
+        <table class="items-table">
+          <thead>
+            <tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price (EUR)</th><th class="num">Net</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <button class="button secondary" type="button" id="add">+ Add item</button>
+
+        <div class="field discount-field">
+          <label for="discount">Discount <span class="hint">whole percent, 0 to 100</span></label>
+          <input id="discount" type="number" min="0" max="100" step="1" value="0">
+        </div>
+      </form>
+
+      <aside class="card summary">
+        <h2>Totals</h2>
+        <p id="error" class="alert" role="alert"></p>
+        <table class="totals" id="result">
+          <tbody>
+            <tr><td>Subtotal</td><td class="num" id="subtotal">–</td></tr>
+            <tr id="discount-row" hidden><td id="discount-label">Discount</td><td class="num" id="discount-amount"></td></tr>
+            <tr><td>VAT (19%)</td><td class="num" id="vat">–</td></tr>
+            <tr class="total"><td>Total</td><td class="num" id="total">–</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </main>
+
+  <template id="row-template">
+    <tr>
+      <td><input class="desc" type="text" placeholder="Description" aria-label="Description"></td>
+      <td class="num"><input class="qty" type="number" min="0" step="1" value="1" aria-label="Quantity"></td>
+      <td class="num"><input class="price" type="number" min="0" step="0.01" value="0" aria-label="Unit price in euros"></td>
+      <td class="num net">0.00 EUR</td>
+      <td><button class="icon-button" type="button" aria-label="Remove item">&times;</button></td>
+    </tr>
+  </template>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const euros = (cents) => `${Math.floor(cents / 100).toLocaleString("en")}.${String(cents % 100).padStart(2, "0")} EUR`;
+    const START = [
+      ["Remove old tiles (m2)", 12, 18.0],
+      ["Wall tiles (m2)", 12, 42.5],
+      ["Tiler labour (hours)", 10, 55.0],
+      ["Sink and tap", 1, 389.0],
+    ];
+
+    function addRow([description, quantity, price] = ["", 1, 0]) {
+      const row = $("row-template").content.firstElementChild.cloneNode(true);
+      row.querySelector(".desc").value = description;
+      row.querySelector(".qty").value = quantity;
+      row.querySelector(".price").value = price.toFixed(2);
+      row.querySelector(".icon-button").addEventListener("click", () => { row.remove(); update(); });
+      $("rows").append(row);
+      return row;
+    }
+
+    function readItems() {
+      return [...$("rows").children].map((row) => {
+        const quantity = Number(row.querySelector(".qty").value);
+        const unitPriceCents = Math.round(Number(row.querySelector(".price").value) * 100);
+        row.querySelector(".net").textContent = euros(Math.max(quantity * unitPriceCents, 0));
+        return { description: row.querySelector(".desc").value, quantity, unit_price_cents: unitPriceCents };
+      });
+    }
+
+    let pending = 0;
+    async function update() {
+      const request = ++pending;
+      const items = readItems();
+      const discount = Number($("discount").value);
+      const response = await fetch("/api/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items, discount }),
+      });
+      const data = await response.json();
+      if (request !== pending) return;
+      $("error").textContent = response.ok ? "" : data.error;
+      if (!response.ok) return;
+      $("subtotal").textContent = data.formatted.subtotal;
+      $("discount-row").hidden = data.discount_percent === 0;
+      $("discount-label").textContent = `Discount (${data.discount_percent}%)`;
+      $("discount-amount").textContent = `-${data.formatted.discount}`;
+      $("vat").textContent = data.formatted.vat;
+      $("total").textContent = data.formatted.total;
+    }
+
+    $("form").addEventListener("input", update);
+    $("form").addEventListener("submit", (event) => event.preventDefault());
+    $("add").addEventListener("click", () => { addRow().querySelector(".desc").focus(); update(); });
+    START.forEach(addRow);
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "title": "Roof gutter repair",
+  "customer": "Demo customer C",
+  "discount": 0,
+  "items": [
+    {
+      "description": "Scaffolding (days)",
+      "quantity": 2,
+      "unit_price_cents": 18000
+    },
+    {
+      "description": "Zinc gutter (m)",
+      "quantity": 14,
+      "unit_price_cents": 3450
+    },
+    {
+      "description": "Roofer labour (hours)",
+      "quantity": 6,
+      "unit_price_cents": 5800
+    }
+  ]
+}

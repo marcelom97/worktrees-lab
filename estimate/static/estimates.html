@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estimates</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/estimates">Renovation estimates</a>
+      <nav>
+        <a href="/estimates" aria-current="page">Saved estimates</a>
+        <a href="/">Quick calculator</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <p id="error" class="alert" role="alert"></p>
+
+    <section id="list-view" hidden>
+      <h1>Estimates</h1>
+      <p class="subtitle">Every saved estimate, with its total including VAT.</p>
+      <div class="card">
+        <table class="clickable">
+          <thead><tr><th>Title</th><th>Customer</th><th class="num">Total</th></tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detail-view" hidden>
+      <a class="back" href="#/">&larr; All estimates</a>
+      <h1 id="title"></h1>
+      <p class="subtitle" id="customer"></p>
+      <div class="card">
+        <table>
+          <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Net</th></tr></thead>
+          <tbody id="items"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <table class="totals">
+          <tbody>
+            <tr><td>Subtotal</td><td class="num" id="subtotal"></td></tr>
+            <tr id="discount-row"><td id="discount-label"></td><td class="num" id="discount"></td></tr>
+            <tr><td>VAT</td><td class="num" id="vat"></td></tr>
+            <tr class="total"><td>Total</td><td class="num" id="total"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const euros = (cents) => `${Math.floor(cents / 100).toLocaleString("en")}.${String(cents % 100).padStart(2, "0")} EUR`;
+    const cell = (text, cls) => Object.assign(document.createElement("td"), { textContent: text, className: cls || "" });
+
+    async function get(path) {
+      const response = await fetch(path);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      return data;
+    }
+
+    async function showList() {
+      const { estimates } = await get("/api/estimates");
+      $("list").replaceChildren(...estimates.map((e) => {
+        const row = document.createElement("tr");
+        const link = Object.assign(document.createElement("a"), { href: `#/${e.id}`, textContent: e.title });
+        const title = document.createElement("td");
+        title.append(link);
+        row.append(title, cell(e.customer), cell(e.formatted.total, "num"));
+        row.addEventListener("click", () => { location.hash = `#/${e.id}`; });
+        return row;
+      }));
+      if (estimates.length === 0) {
+        const empty = Object.assign(document.createElement("td"), { colSpan: 3, className: "empty", textContent: "No saved estimates yet." });
+        const row = document.createElement("tr");
+        row.append(empty);
+        $("list").append(row);
+      }
+      $("list-view").hidden = false;
+    }
+
+    async function showDetail(id) {
+      const e = await get(`/api/estimates/${encodeURIComponent(id)}`);
+      $("title").textContent = e.title;
+      $("customer").textContent = e.customer;
+      $("items").replaceChildren(...e.items.map((item) => {
+        const row = document.createElement("tr");
+        row.append(cell(item.description), cell(String(item.quantity), "num"), cell(euros(item.net_cents), "num"));
+        return row;
+      }));
+      $("subtotal").textContent = e.formatted.subtotal;
+      $("discount-row").hidden = e.discount_percent === 0;
+      $("discount-label").textContent = `Discount (${e.discount_percent}%)`;
+      $("discount").textContent = `-${e.formatted.discount}`;
+      $("vat").textContent = e.formatted.vat;
+      $("total").textContent = e.formatted.total;
+      $("detail-view").hidden = false;
+    }
+
+    async function route() {
+      $("error").textContent = "";
+      $("list-view").hidden = true;
+      $("detail-view").hidden = true;
+      const id = location.hash.replace(/^#\/?/, "");
+      try {
+        await (id ? showDetail(id) : showList());
+      } catch (err) {
+        $("error").textContent = err.message;
+      }
+    }
+
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>
