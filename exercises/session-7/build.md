@@ -9,7 +9,7 @@ local `main`.
 A round doesn't have to finish the feature. A ticket merges as soon as it passes its checks, even if the feature still
 has gaps; the gaps become tickets for the next round. What never drops is the check: nothing merges that failed.
 
-**Model:** a mid-size model is enough. Use Sonnet in Claude Code; in Copilot use Sol.
+**Model:** pick the cheapest model that does the job; when the tickets are clear, a cheaper model does the work well. In Claude Code use Sonnet; in Copilot select Fusion, which picks a model for each session.
 
 ## Permissions
 

@@ -9,7 +9,7 @@ block; in Lab 2 you iterate on what it merged.
 | You start with | The PRD [`prd/estimate-approval.md`](../../prd/estimate-approval.md) and the `/to-tickets` skill |
 | You end with | `tickets/estimate-approval/` on `main` (4–6+ tickets and `decisions.md`), and round 1 building them |
 
-**Model:** a mid-size model is enough. Use Sonnet in Claude Code; in Copilot use Sol.
+**Model:** pick the cheapest model that does the job; when the tickets are clear, a cheaper model does the work well. In Claude Code use Sonnet; in Copilot select Fusion, which picks a model for each session.
 
 **Before you start:** a fresh clone of this repo, `python3 -m unittest` green, and your agent started once in the
 folder so the trust prompt is out of the way. `/to-tickets` is in the repo for both tools: `.claude/skills/` for
